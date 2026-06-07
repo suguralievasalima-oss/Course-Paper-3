@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Library Collection · ABC Library{% endblock %}
+
+{% block content %}
+
+<!-- Page header -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">
+      <i class="bi bi-collection-fill" aria-hidden="true"></i>
+      Library Collection
+    </h1>
+    {% if query %}
+      <p class="page-subtitle">Showing results for &ldquo;{{ query }}&rdquo;</p>
+    {% else %}
+      <p class="page-subtitle">Browse and borrow from our catalogue</p>
+    {% endif %}
+  </div>
+  {% if user.is_authenticated and user.is_staff %}
+  <div class="page-header-actions">
+    <a href="{% url 'book_add' %}" class="btn btn-primary">
+      <i class="bi bi-plus-circle" aria-hidden="true"></i>Add Book
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Search toolbar -->
+<div class="toolbar">
+  <form method="GET" action="{% url 'book_list' %}" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;">
+    <div class="search-wrapper">
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input
+        type="text"
+        name="q"
+        class="search-input"
+        placeholder="Search by title, author, or ISBN…"
+        value="{{ query|default:'' }}"
+        aria-label="Search books"
+      >
+    </div>
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if query %}
+      <a href="{% url 'book_list' %}" class="btn btn-secondary">
+        <i class="bi bi-x" aria-hidden="true"></i>Clear
+      </a>
+    {% endif %}
+  </form>
+</div>
+
+<!-- Book grid -->
+{% if books %}
+  <div class="book-grid" role="list">
+    {% for book in books %}
+    <article class="book-card" role="listitem">
+
+      <div class="book-card-cover">
+        {% if book.cover_image %}
+          <img src="{{ book.cover_image.url }}" alt="{{ book.title }} cover">
+        {% else %}
+          <div class="book-card-cover-placeholder">
+            <i class="bi bi-book" aria-hidden="true"></i>
+            No cover
+          </div>
+        {% endif %}
+
+        <!-- Availability pill overlaid on cover -->
+        <div class="book-card-availability">
+          {% if book.available_copies > 0 %}
+            <span class="badge badge-green">
+              <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+              {{ book.available_copies }} left
+            </span>
+          {% else %}
+            <span class="badge badge-red">
+              <i class="bi bi-x-circle-fill" aria-hidden="true"></i>
+              Out of stock
+            </span>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="book-card-body">
+        <h2 class="book-card-title">{{ book.title }}</h2>
+        <p class="book-card-author">{{ book.author }}</p>
+      </div>
+
+      <div class="book-card-footer">
+        <a href="{% url 'book_detail' book.pk %}" class="btn btn-secondary btn-sm">
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>Details
+        </a>
+      </div>
+
+    </article>
+    {% endfor %}
+  </div>
+
+{% else %}
+  <!-- Empty state -->
+  <div class="empty-state" role="status">
+    <div class="empty-state-icon">
+      <i class="bi bi-search" aria-hidden="true"></i>
+    </div>
+    {% if query %}
+      <h3>No results for &ldquo;{{ query }}&rdquo;</h3>
+      <p>Try a different keyword or clear the search to browse everything.</p>
+      <a href="{% url 'book_list' %}" class="btn btn-secondary">Clear search</a>
+    {% else %}
+      <h3>The catalogue is empty</h3>
+      <p>No books have been added yet.
+        {% if user.is_staff %}Get started by adding the first one.{% endif %}
+      </p>
+      {% if user.is_staff %}
+        <a href="{% url 'book_add' %}" class="btn btn-primary">
+          <i class="bi bi-plus-circle" aria-hidden="true"></i>Add first book
+        </a>
+      {% endif %}
+    {% endif %}
+  </div>
+{% endif %}
+
+{% endblock %}

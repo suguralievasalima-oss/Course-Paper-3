@@ -1,0 +1,63 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Delete "{{ book.title }}" · ABC Library{% endblock %}
+
+{% block content %}
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">
+      <i class="bi bi-trash" aria-hidden="true"></i>Delete Book
+    </h1>
+    <p class="page-subtitle">This action cannot be undone</p>
+  </div>
+  <div class="page-header-actions">
+    <a href="{% url 'book_detail' book.pk %}" class="btn btn-secondary btn-sm">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>Go back
+    </a>
+  </div>
+</div>
+
+<div class="card" style="max-width: 560px;">
+  <div class="card-body">
+
+    <div class="danger-panel">
+      <p>
+        <strong>You are about to permanently delete this book.</strong><br>
+        All associated loan records will also be affected. This cannot be reversed.
+      </p>
+    </div>
+
+    <!-- Book summary -->
+    <div style="display:flex; gap: var(--sp-4); align-items:center; margin-bottom: var(--sp-6); padding: var(--sp-4); background: var(--clr-surface-2); border-radius: var(--r-md); border: 1px solid var(--clr-border);">
+      {% if book.cover_image %}
+        <img src="{{ book.cover_image.url }}" alt="{{ book.title }} cover"
+             style="width:56px; height:80px; object-fit:cover; border-radius: var(--r-sm); border:1px solid var(--clr-border);">
+      {% else %}
+        <div style="width:56px; height:80px; background:var(--clr-border); border-radius: var(--r-sm); display:flex; align-items:center; justify-content:center;">
+          <i class="bi bi-book" style="color:var(--clr-brown-300); font-size:1.5rem;" aria-hidden="true"></i>
+        </div>
+      {% endif %}
+      <div>
+        <div style="font-family: var(--font-display); font-weight:600; font-size:1rem; color:var(--clr-text);">{{ book.title }}</div>
+        <div style="font-size:.875rem; color:var(--clr-text-3); margin-top:2px;">{{ book.author }}</div>
+      </div>
+    </div>
+
+    <form method="post" style="margin:0;">
+      {% csrf_token %}
+      <div class="form-actions" style="padding-top: 0; margin-top: 0; border: none;">
+        <a href="{% url 'book_detail' book.pk %}" class="btn btn-secondary">
+          <i class="bi bi-x" aria-hidden="true"></i>Cancel
+        </a>
+        <button type="submit" class="btn btn-danger">
+          <i class="bi bi-trash" aria-hidden="true"></i>Yes, delete book
+        </button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+{% endblock %}

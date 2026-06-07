@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ book.title }} · ABC Library{% endblock %}
+
+{% block content %}
+
+<!-- Page header -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title" style="font-size:1.25rem;">
+      <i class="bi bi-book" aria-hidden="true"></i>
+      Book Details
+    </h1>
+  </div>
+  <div class="page-header-actions">
+    <a href="{% url 'book_list' %}" class="btn btn-secondary btn-sm">
+      <i class="bi bi-arrow-left" aria-hidden="true"></i>Back to Books
+    </a>
+    {% if user.is_authenticated and user.is_staff %}
+      <a href="{% url 'book_edit' book.pk %}" class="btn btn-secondary btn-sm">
+        <i class="bi bi-pencil" aria-hidden="true"></i>Edit
+      </a>
+      <a href="{% url 'book_delete' book.pk %}" class="btn btn-danger btn-sm">
+        <i class="bi bi-trash" aria-hidden="true"></i>Delete
+      </a>
+    {% endif %}
+  </div>
+</div>
+
+<!-- Book detail grid: cover | info -->
+<div class="card" style="margin-bottom: var(--sp-6);">
+  <div class="card-body">
+    <div class="book-detail-grid">
+
+      <!-- Cover -->
+      <div class="book-detail-cover">
+        {% if book.cover_image %}
+          <img src="{{ book.cover_image.url }}" alt="{{ book.title }} cover">
+        {% else %}
+          <div class="book-cover-placeholder-large">
+            <i class="bi bi-book" aria-hidden="true"></i>
+            No cover
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- Info -->
+      <div class="book-detail-info">
+        <h1 style="font-size:1.625rem; margin-bottom: var(--sp-1);">{{ book.title }}</h1>
+        <p class="book-detail-author">by {{ book.author }}</p>
+
+        {% if book.description %}
+        <p class="book-description">{{ book.description }}</p>
+        {% else %}
+        <p class="book-description" style="font-style:italic;">No description available.</p>
+        {% endif %}
+
+        <ul class="book-meta-list" aria-label="Book details">
+          {% if book.isbn %}
+          <li>
+            <span class="book-meta-label">ISBN</span>
+            <span class="book-meta-value">{{ book.isbn }}</span>
+          </li>
+          {% endif %}
+          {% if book.published_date %}
+          <li>
+            <span class="book-meta-label">Published</span>
+            <span class="book-meta-value">{{ book.published_date|date:"d F Y" }}</span>
+          </li>
+          {% endif %}
+          <li>
+            <span class="book-meta-label">Total copies</span>
+            <span class="book-meta-value">{{ book.total_copies }}</span>
+          </li>
+        </ul>
+
+        <!-- Availability + action panel -->
+        <div class="book-availability-panel">
+          <div class="availability-stats">
+            <div class="availability-stat">
+              <div class="availability-stat-value">{{ book.available_copies }}</div>
+              <div class="availability-stat-label">Available</div>
+            </div>
+            <div class="availability-stat-sep" aria-hidden="true"></div>
+            <div class="availability-stat">
+              <div class="availability-stat-value">{{ book.total_copies }}</div>
+              <div class="availability-stat-label">Total</div>
+            </div>
+          </div>
+
+          <div class="borrow-panel">
+            {% if user.is_authenticated %}
+              {% if has_borrowed %}
+                <div class="loan-info-strip" role="status">
+                  <i class="bi bi-info-circle" aria-hidden="true"></i>
+                  <span>You have this book. Due&nbsp;<strong>{{ active_loan.due_date|date:"d M Y" }}</strong></span>
+                  <form action="{% url 'return_book' active_loan.pk %}" method="post" style="margin:0;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning btn-sm">
+                      <i class="bi bi-arrow-return-left" aria-hidden="true"></i>Return
+                    </button>
+                  </form>
+                </div>
+              {% elif book.available_copies > 0 %}
+                <form action="{% url 'borrow_book' book.pk %}" method="post" style="margin:0;">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-check-lg" aria-hidden="true"></i>Borrow this Book
+                  </button>
+                </form>
+              {% else %}
+                <span class="badge badge-red" style="font-size:.85rem; padding: 6px 14px;">
+                  <i class="bi bi-x-circle" aria-hidden="true"></i>Out of Stock
+                </span>
+              {% endif %}
+            {% else %}
+              <div class="alert alert-warning" style="margin:0; font-size:.875rem;">
+                <i class="bi bi-lock" aria-hidden="true"></i>
+                <span class="alert-body">
+                  <a href="{% url 'login' %}">Log in</a> to borrow this book.
+                </span>
+              </div>
+            {% endif %}
+          </div>
+        </div>
+
+      </div><!-- .book-detail-info -->
+    </div><!-- .book-detail-grid -->
+  </div>
+</div>
+
+{% endblock %}

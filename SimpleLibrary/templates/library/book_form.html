@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ title }} · ABC Library{% endblock %}
+
+{% block content %}
+
+<!-- Page header -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">
+      <i class="bi {% if form.instance.pk %}bi-pencil-square{% else %}bi-plus-square{% endif %}" aria-hidden="true"></i>
+      {{ title }}
+    </h1>
+    <p class="page-subtitle">
+      {% if form.instance.pk %}Update book information below{% else %}Fill in the details to add a new book{% endif %}
+    </p>
+  </div>
+  <div class="page-header-actions">
+    <a href="{% url 'book_list' %}" class="btn btn-secondary btn-sm">
+      <i class="bi bi-x" aria-hidden="true"></i>Cancel
+    </a>
+  </div>
+</div>
+
+<!-- Form card -->
+<div class="card" style="max-width: 720px;">
+  <div class="card-body">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger" role="alert" style="margin-bottom: var(--sp-5);">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+          <span class="alert-body">
+            {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+          </span>
+        </div>
+      {% endif %}
+
+      {% for field in form %}
+      <div class="form-group">
+        <label class="form-label" for="{{ field.id_for_label }}">
+          {{ field.label }}
+          {% if field.field.required %}<span class="required-star" aria-label="required">*</span>{% endif %}
+        </label>
+
+        {% if field.name == 'cover_image' %}
+          <!-- Custom file upload area -->
+          <div class="file-upload-area" tabindex="0" role="button" aria-label="Upload cover image">
+            <div class="file-upload-icon"><i class="bi bi-cloud-arrow-up" aria-hidden="true"></i></div>
+            <div class="file-upload-text">Click to upload a cover image</div>
+            <div class="file-upload-hint">PNG, JPG up to 5 MB</div>
+            {{ field }}
+          </div>
+
+          {% if field.value %}
+            <div style="margin-top: var(--sp-3); display:flex; align-items:center; gap: var(--sp-3);">
+              <img src="{{ field.value.url }}" alt="Current cover" style="height:80px; border-radius: var(--r-sm); border:1px solid var(--clr-border); object-fit:contain; background:var(--clr-surface-2); padding:4px;">
+              <div>
+                <p style="font-size:.8125rem; color:var(--clr-text-2); margin-bottom: var(--sp-1);">Current cover image</p>
+                {% if field.field.widget.clear_checkbox_name %}
+                  <label style="display:flex; align-items:center; gap: var(--sp-2); font-size:.8125rem; cursor:pointer;">
+                    <input type="checkbox"
+                           name="{{ field.field.widget.clear_checkbox_name }}"
+                           id="{{ field.field.widget.clear_checkbox_id }}"
+                           style="width:15px; height:15px; cursor:pointer; accent-color: var(--clr-red);">
+                    Remove current image
+                  </label>
+                {% endif %}
+              </div>
+            </div>
+          {% endif %}
+
+        {% else %}
+          {{ field }}
+        {% endif %}
+
+        {% if field.help_text %}
+          <p class="form-hint">{{ field.help_text }}</p>
+        {% endif %}
+        {% for error in field.errors %}
+          <p class="invalid-feedback" role="alert">{{ error }}</p>
+        {% endfor %}
+      </div>
+      {% endfor %}
+
+      <!-- Actions -->
+      <div class="form-actions">
+        <a href="{% url 'book_list' %}" class="btn btn-secondary">
+          <i class="bi bi-x" aria-hidden="true"></i>Cancel
+        </a>
+        <button type="submit" class="btn btn-primary">
+          <i class="bi bi-floppy" aria-hidden="true"></i>Save Book
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}

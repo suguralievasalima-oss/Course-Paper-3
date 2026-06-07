@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}My Loans · ABC Library{% endblock %}
+
+{% block content %}
+
+<!-- Page header -->
+<div class="page-header">
+  <div class="page-header-left">
+    <h1 class="page-title">
+      <i class="bi bi-journal-bookmark" aria-hidden="true"></i>
+      My Loans
+    </h1>
+    <p class="page-subtitle">Books you are currently borrowing and your history</p>
+  </div>
+  <div class="page-header-actions">
+    <a href="{% url 'book_list' %}" class="btn btn-secondary btn-sm">
+      <i class="bi bi-collection" aria-hidden="true"></i>Browse Books
+    </a>
+  </div>
+</div>
+
+<!-- ── Currently Borrowed ──────────────────────────────────── -->
+<h2 class="section-heading">
+  <i class="bi bi-bookmark-check" aria-hidden="true"></i>Currently Borrowed
+</h2>
+
+{% if active_loans %}
+  <div class="table-wrapper" style="margin-bottom: var(--sp-10);">
+    <div class="table-wrapper-header">
+      <h3 class="table-wrapper-title">
+        <i class="bi bi-clock" aria-hidden="true"></i>Active Loans
+      </h3>
+      <span class="badge badge-brown">{{ active_loans|length }} book{{ active_loans|length|pluralize }}</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="table" aria-label="Currently borrowed books">
+        <thead>
+          <tr>
+            <th scope="col">Book</th>
+            <th scope="col">Author</th>
+            <th scope="col">Borrowed</th>
+            <th scope="col">Due date</th>
+            <th scope="col">Status</th>
+            <th scope="col">Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loan in active_loans %}
+          <tr {% if loan.due_date < today %}class="row-overdue"{% endif %}>
+            <td>
+              <a href="{% url 'book_detail' loan.book.pk %}" class="table-book-link">
+                {{ loan.book.title }}
+              </a>
+            </td>
+            <td class="text-muted">{{ loan.book.author }}</td>
+            <td class="text-muted">{{ loan.borrow_date|date:"d M Y" }}</td>
+            <td>
+              {{ loan.due_date|date:"d M Y" }}
+              {% if loan.due_date < today %}
+                <span class="badge badge-red" style="margin-left:6px;">Overdue</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if loan.due_date < today %}
+                <span class="badge badge-red">Overdue</span>
+              {% else %}
+                <span class="badge badge-green">Active</span>
+              {% endif %}
+            </td>
+            <td>
+              <form action="{% url 'return_book' loan.pk %}" method="post" style="margin:0;">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-warning btn-sm">
+                  <i class="bi bi-arrow-return-left" aria-hidden="true"></i>Return
+                </button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+{% else %}
+  <div class="empty-state" style="margin-bottom: var(--sp-10);">
+    <div class="empty-state-icon">
+      <i class="bi bi-journal-x" aria-hidden="true"></i>
+    </div>
+    <h3>No books currently borrowed</h3>
+    <p>Head over to the library to find something to read.</p>
+    <a href="{% url 'book_list' %}" class="btn btn-primary">
+      <i class="bi bi-collection" aria-hidden="true"></i>Browse the catalogue
+    </a>
+  </div>
+{% endif %}
+
+<!-- ── Borrowing History ────────────────────────────────────── -->
+<h2 class="section-heading">
+  <i class="bi bi-clock-history" aria-hidden="true"></i>Borrowing History
+</h2>
+
+{% if past_loans %}
+  <div class="table-wrapper">
+    <div class="table-wrapper-header">
+      <h3 class="table-wrapper-title">
+        <i class="bi bi-archive" aria-hidden="true"></i>Past Loans
+      </h3>
+      <span class="badge badge-gray">{{ past_loans|length }} record{{ past_loans|length|pluralize }}</span>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="table" aria-label="Past loans history">
+        <thead>
+          <tr>
+            <th scope="col">Book</th>
+            <th scope="col">Author</th>
+            <th scope="col">Borrowed</th>
+            <th scope="col">Returned</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for loan in past_loans %}
+          <tr>
+            <td>
+              <a href="{% url 'book_detail' loan.book.pk %}" class="table-book-link">{{ loan.book.title }}</a>
+            </td>
+            <td class="text-muted">{{ loan.book.author }}</td>
+            <td class="text-muted">{{ loan.borrow_date|date:"d M Y" }}</td>
+            <td class="text-muted">{{ loan.return_date|date:"d M Y"|default:"—" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+{% else %}
+  <div class="empty-state">
+    <div class="empty-state-icon">
+      <i class="bi bi-clock-history" aria-hidden="true"></i>
+    </div>
+    <h3>No borrowing history yet</h3>
+    <p>Books you return will appear here.</p>
+  </div>
+{% endif %}
+
+{% endblock %}
